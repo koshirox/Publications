@@ -1,9 +1,12 @@
 from typing import Annotated
 
+import grpc
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 import crud_likes as likes
 import crud_posts as posts
+import similarity_pb2
+import similarity_pb2_grpc
 from auth import CurrentUser, Db, current_user
 from models import Post
 from routers.categories import get_category
@@ -74,6 +77,34 @@ def published_post(post_id: int, db: Db) -> Post:
     if post is None or post.status != "published":
         raise HTTPException(404, "Пост не найден")
     return post
+
+
+@router.get("/{post_id}/similar", response_model=list[PostOut])
+def similar_posts(post_id: Id, db: Db):
+    post = published_post(post_id, db)
+    candidates = posts.general_feed(db)
+    messages = []
+    for item in candidates:
+        message = similarity_pb2.PostText(
+            id=item.id,
+            title=item.title,
+            body=item.body,
+        )
+        messages.append(message)
+    request = similarity_pb2.SimilarPostsRequest(
+        post=similarity_pb2.PostText(id=post.id, title=post.title, body=post.body),
+        candidates=messages,
+    )
+    print(f"[FastAPI] Запрашиваю похожие посты для поста {post_id} через gRPC", flush=True)
+    try:
+        with grpc.insecure_channel("127.0.0.1:50051") as channel:
+            stub = similarity_pb2_grpc.SimilarityServiceStub(channel)
+            response = stub.FindSimilarPosts(request, timeout=3)
+    except grpc.RpcError:
+        raise HTTPException(503, "Сервис поиска похожих постов недоступен") from None
+    print(f"[FastAPI] Получены ID похожих постов {list(response.post_ids)}", flush=True)
+    posts_by_id = {item.id: item for item in candidates}
+    return [posts_by_id[item_id] for item_id in response.post_ids]
 
 
 @router.get("/{post_id}/likes", response_model=LikeCount)
