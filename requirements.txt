@@ -8,3 +8,5 @@ pwdlib[argon2]>=0.2,<1
 python-dotenv>=1,<2
 grpcio==1.85.4
 grpcio-tools==1.85.4
+aio-pika>=9,<10
+websockets>=15,<18

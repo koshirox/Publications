@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 import crud_likes as likes
 import crud_users as users
 from auth import CurrentUser, Db, create_token, current_user, password_hash, unauthorized
 from models import User
+from subscription_events import publish_subscription
 from schemas import (
     Credentials,
     EmailUpdate,
@@ -71,9 +72,10 @@ def delete_user(user_id: Id, db: Db, user: CurrentUser):
 
 
 @router.put("/subscriptions/{author_id}", status_code=204)
-def subscribe(author_id: Id, db: Db, user: CurrentUser):
+def subscribe(author_id: Id, db: Db, user: CurrentUser, background_tasks: BackgroundTasks):
     get_user(author_id, db)
-    users.subscribe(db, user.id, author_id)
+    if users.subscribe(db, user.id, author_id):
+        background_tasks.add_task(publish_subscription, user.id, author_id)
 
 
 @router.delete("/subscriptions/{author_id}", status_code=204)

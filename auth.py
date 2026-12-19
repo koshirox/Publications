@@ -39,6 +39,17 @@ def unauthorized(detail: str) -> HTTPException:
     return HTTPException(401, detail, headers={"WWW-Authenticate": "Bearer"})
 
 
+def user_id_from_token(token: str) -> int:
+    payload = jwt.decode(
+        token, jwt_secret(), algorithms=["HS256"],
+        options={"require": ["sub", "exp"]},
+    )
+    user_id = int(payload["sub"])
+    if not 0 < user_id < 2**63:
+        raise ValueError("Недопустимый ID")
+    return user_id
+
+
 def current_user(
     db: Db,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
@@ -46,13 +57,7 @@ def current_user(
     if credentials is None:
         raise unauthorized("Войдите и передайте JWT")
     try:
-        payload = jwt.decode(
-            credentials.credentials, jwt_secret(), algorithms=["HS256"],
-            options={"require": ["sub", "exp"]},
-        )
-        user_id = int(payload["sub"])
-        if not 0 < user_id < 2**63:
-            raise ValueError("Недопустимый ID")
+        user_id = user_id_from_token(credentials.credentials)
     except (jwt.InvalidTokenError, ValueError):
         raise unauthorized("Неверный или просроченный токен") from None
     user = db.get(User, user_id)

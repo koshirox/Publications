@@ -77,18 +77,18 @@ def delete_user(session: Session, admin_id: int, user_id: int) -> None:
 
 # подписать follower на author
 # нельзя подписаться на себя, нельзя дважды - повторный вызов не создаёт дубликат
-def subscribe(session: Session, follower_id: int, author_id: int) -> Subscription:
+def subscribe(session: Session, follower_id: int, author_id: int) -> bool:
     if follower_id == author_id:
         raise ValueError("Нельзя подписаться на себя")
     if session.get(User, follower_id) is None or session.get(User, author_id) is None:
         raise ValueError("Пользователь не найден")
     subscription = session.get(Subscription, (follower_id, author_id))
     if subscription is not None:
-        return subscription
+        return False
     subscription = Subscription(follower_id=follower_id, author_id=author_id)
     session.add(subscription)
     session.commit()
-    return subscription
+    return True
 
 # отписаться - если подписки нет, просто ничего не делаем
 def unsubscribe(session: Session, follower_id: int, author_id: int) -> None:
