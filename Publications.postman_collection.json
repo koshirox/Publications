@@ -10,11 +10,11 @@
     },
     {
       "key": "email",
-      "value": ""
+      "value": "demo@example.com"
     },
     {
       "key": "password",
-      "value": ""
+      "value": "12345"
     },
     {
       "key": "token",
@@ -22,35 +22,55 @@
     },
     {
       "key": "categoryId",
-      "value": ""
+      "value": "14"
     },
     {
       "key": "postId",
-      "value": ""
+      "value": "17"
     },
     {
       "key": "userId",
-      "value": ""
+      "value": "27"
     },
     {
       "key": "authorId",
-      "value": ""
+      "value": "10"
     },
     {
       "key": "commentId",
-      "value": ""
+      "value": "8"
     },
     {
       "key": "managedCategoryId",
-      "value": ""
+      "value": "15"
     },
     {
       "key": "categoryName",
-      "value": ""
+      "value": "Новая категория"
     },
     {
       "key": "newEmail",
+      "value": "demo.new@example.com"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin"
+    },
+    {
+      "key": "adminToken",
       "value": ""
+    },
+    {
+      "key": "moderatorToken",
+      "value": ""
+    },
+    {
+      "key": "draftId",
+      "value": "21"
     }
   ],
   "item": [
@@ -203,7 +223,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token}}",
+                  "value": "{{adminToken}}",
                   "type": "string"
                 }
               ]
@@ -221,7 +241,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token}}",
+                  "value": "{{adminToken}}",
                   "type": "string"
                 }
               ]
@@ -339,7 +359,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token}}",
+                  "value": "{{moderatorToken}}",
                   "type": "string"
                 }
               ]
@@ -389,7 +409,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token}}",
+                  "value": "{{moderatorToken}}",
                   "type": "string"
                 }
               ]
@@ -416,7 +436,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token}}",
+                  "value": "{{moderatorToken}}",
                   "type": "string"
                 }
               ]
@@ -524,7 +544,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/posts/{{postId}}",
+            "url": "{{baseUrl}}/posts/{{draftId}}",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -551,7 +571,7 @@
           "request": {
             "method": "POST",
             "header": [],
-            "url": "{{baseUrl}}/posts/{{postId}}/publish",
+            "url": "{{baseUrl}}/posts/{{draftId}}/publish",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -575,7 +595,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token}}",
+                  "value": "{{moderatorToken}}",
                   "type": "string"
                 }
               ]
@@ -593,7 +613,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token}}",
+                  "value": "{{moderatorToken}}",
                   "type": "string"
                 }
               ]
