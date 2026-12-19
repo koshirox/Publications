@@ -1,7 +1,9 @@
+import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 
 import grpc
+from dotenv import load_dotenv
 
 import similarity_pb2
 import similarity_pb2_grpc
@@ -26,12 +28,14 @@ class SimilarityService(similarity_pb2_grpc.SimilarityServiceServicer):
 
 
 if __name__ == "__main__":
+    load_dotenv()
     server = grpc.server(ThreadPoolExecutor(max_workers=4))
     similarity_pb2_grpc.add_SimilarityServiceServicer_to_server(SimilarityService(), server)
-    if server.add_insecure_port("127.0.0.1:50051") == 0:
-        raise RuntimeError("Не удалось открыть порт 50051")
+    address = os.getenv("GRPC_BIND_ADDRESS", "127.0.0.1:50051")
+    if server.add_insecure_port(address) == 0:
+        raise RuntimeError(f"Не удалось открыть адрес {address}")
     server.start()
-    print("[gRPC] Сервер запущен на 127.0.0.1:50051", flush=True)
+    print(f"[gRPC] Сервер запущен на {address}", flush=True)
     try:
         server.wait_for_termination()
     except KeyboardInterrupt:

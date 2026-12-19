@@ -11,6 +11,57 @@
 Роли - пользователь, модератор и администратор. Пароли хранятся в виде хешей Argon2,
 JWT действует один час.
 
+## Запуск через Docker Compose (ЛР5)
+
+1. Открой Docker Desktop и дождись запуска Docker Engine.
+2. Используй существующий `.env` с `JWT_SECRET` длиной от 32 символов.
+   Если файла ещё нет, создай его в корне проекта из PowerShell:
+
+   ```powershell
+   python -c "import secrets; print('JWT_SECRET=' + secrets.token_hex(32))" | Set-Content -Encoding ascii .env
+   ```
+
+3. Из папки проекта запусти:
+
+   ```powershell
+   docker compose up
+   ```
+
+Compose запускает PostgreSQL, RabbitMQ, API, gRPC, уведомления и Nginx.
+API при запуске создаёт недостающие таблицы и категорию «Новости».
+У контейнеров отдельная база в томе `postgres-data`. Локальная база из
+предыдущих лабораторных остаётся доступной при обычном запуске из Windows.
+
+- Swagger — [http://127.0.0.1:8088/docs](http://127.0.0.1:8088/docs).
+- Статический файл Nginx — [http://127.0.0.1:8088/status.txt](http://127.0.0.1:8088/status.txt).
+- WebSocket — `ws://127.0.0.1:8001/notifications`.
+- Состояние контейнеров — `docker compose ps` или вкладка **Containers** в Docker Desktop.
+- Логи обмена между сервисами — `docker compose logs -f api similarity notifications`.
+
+Коллекции Postman настроены на Compose по адресу `http://127.0.0.1:8088`.
+Для входа получи новый токен через `POST /login`.
+
+Если порты 8088 или 8001 заняты, можно указать другие в `.env` через
+`COMPOSE_HTTP_PORT` и `COMPOSE_WS_PORT`. При смене порта WebSocket обнови
+адрес в клиенте. PostgreSQL, RabbitMQ и gRPC доступны по именам внутри
+сети Compose, поэтому их порты в Windows освобождать не нужно.
+
+Для демонстрации зарегистрируй двух пользователей и получи их токены через
+`POST /login`. С токеном автора создай и опубликуй два поста с общим словом
+в заголовке или тексте. Запрос `GET /posts/{id}/similar` покажет результат gRPC.
+Затем в отдельном терминале запусти клиент из Python-окружения ЛР4:
+
+```powershell
+.\.venv\Scripts\python.exe notification_client.py
+```
+
+Вставь токен автора и отправь `PUT /subscriptions/{author_id}` с токеном
+второго пользователя. Уведомление появится в терминале клиента.
+
+Для остановки нажми Ctrl+C в терминале запуска. Команда `docker compose down`
+удаляет контейнеры, сохраняя данные в томе. После изменений кода пересобери образ
+командой `docker compose up --build`.
+
 ## Запуск без Docker Compose
 
 1. Создать базу `Publications` в PostgreSQL.
