@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ "Черновики" if drafts else "Рекомендации" }}{% endblock %}
+{% block content %}
+<h1 class="main__title">{{ "Черновики" if drafts else "Рекомендации" }}</h1>
+{% if not drafts %}
+    <nav class="category-nav" aria-label="Рубрики">
+        <a href="/web" {% if not selected_category %}aria-current="page"{% endif %}>Все</a>
+        {% for category in categories %}
+            <a href="/web?category_id={{ category.id }}" {% if category.id == selected_category %}aria-current="page"{% endif %}>{{ category.name }}</a>
+        {% endfor %}
+    </nav>
+{% endif %}
+<section class="feed" aria-label="Статьи">
+    {% for post in entries %}
+        {% set category = categories|selectattr("id", "equalto", post.category_id)|first %}
+        <article class="card">
+            {% if not drafts %}
+                <a class="card__image-link" href="/web/posts/{{ post.id }}" tabindex="-1" aria-hidden="true">
+                    <img class="card__image" src="/assets/images/{{ category_images.get(category.name if category else '', 'riverside.png') }}" alt="" loading="lazy">
+                </a>
+            {% endif %}
+            <div class="card__text">
+                {% if category %}
+                    <span class="category">{{ category.name }}</span>
+                {% endif %}
+                <h2 class="card__title"><a href="/web/posts/{{ post.id }}">{{ post.title }}</a></h2>
+                <p>{{ post.body|truncate(160) }}</p>
+                <p class="muted"><a href="/web/authors/{{ post.author_id }}">Автор №{{ post.author_id }}</a> · {{ (post.published_at or post.created_at).strftime("%d.%m.%Y") }}</p>
+            </div>
+        </article>
+    {% else %}
+        <p>{{ "У вас пока нет черновиков." if drafts else "В этой рубрике пока нет публикаций." }}</p>
+    {% endfor %}
+</section>
+{% endblock %}

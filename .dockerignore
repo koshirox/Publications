@@ -3,3 +3,10 @@
 !*.py
 !routers/
 !routers/*.py
+!templates/
+!templates/*.html
+!static/
+!static/pocherk/
+!static/pocherk/style.css
+!static/pocherk/images/
+!static/pocherk/images/*

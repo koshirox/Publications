@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ "Редактировать статью" if post else "Написать статью" }}{% endblock %}
+{% block content %}
+<h1 class="main__title">{{ "Редактировать статью" if post else "Написать статью" }}</h1>
+<form class="article publication-form" method="post" action="{{ '/web/posts/' ~ post.id ~ '/edit' if post else '/web/posts' }}">
+    {% if error %}<p class="publication-form__error" role="alert">{{ error }}</p>{% endif %}
+    <label class="publication-form__label" for="title">Заголовок</label>
+    <input class="publication-form__field" id="title" name="title" value="{{ values.title|default('') }}" required maxlength="200">
+    <label class="publication-form__label" for="category">Рубрика</label>
+    <select class="publication-form__field" id="category" name="category_id" required>
+        <option value="">Выберите рубрику</option>
+        {% for category in categories %}
+            <option value="{{ category.id }}" {% if values.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <label class="publication-form__label" for="body">Текст статьи</label>
+    <textarea class="publication-form__field" id="body" name="body" rows="12" required>{{ values.body|default('') }}</textarea>
+    <button class="publication-form__button">{{ "Сохранить изменения" if post else "Сохранить черновик" }}</button>
+</form>
+{% endblock %}

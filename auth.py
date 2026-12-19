@@ -13,6 +13,7 @@ from models import User
 
 password_hash = PasswordHash.recommended()
 bearer = HTTPBearer(auto_error=False)
+WEB_COOKIE = "pocherk_token"
 
 
 def get_db():

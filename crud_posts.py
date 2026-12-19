@@ -8,7 +8,7 @@ from models import Category, Comment, Post, User
 # создаёт черновик поста (только user или moderator)
 # проверяет, что автор существует и категория есть
 def create_draft(
-    session: Session, author_id: int, category_id: int, title: str, body: str
+    session: Session, author_id: int, category_id: int, title: str, body: str,
 ) -> Post:
     author = session.get(User, author_id)
     if author is None or author.role not in ("user", "moderator"):
@@ -113,6 +113,24 @@ def category_feed(session: Session, category_id: int) -> list[Post]:
     query = (
         select(Post)
         .where(Post.category_id == category_id, Post.status == "published")
+        .order_by(Post.published_at.desc(), Post.id.desc())
+    )
+    return list(session.scalars(query))
+
+
+def author_drafts(session: Session, author_id: int) -> list[Post]:
+    query = (
+        select(Post)
+        .where(Post.author_id == author_id, Post.status == "draft")
+        .order_by(Post.id.desc())
+    )
+    return list(session.scalars(query))
+
+
+def author_posts(session: Session, author_id: int) -> list[Post]:
+    query = (
+        select(Post)
+        .where(Post.author_id == author_id, Post.status == "published")
         .order_by(Post.published_at.desc(), Post.id.desc())
     )
     return list(session.scalars(query))
