@@ -1,3 +1,4 @@
+import os
 from typing import Annotated
 
 import grpc
@@ -97,7 +98,7 @@ def similar_posts(post_id: Id, db: Db):
     )
     print(f"[FastAPI] Запрашиваю похожие посты для поста {post_id} через gRPC", flush=True)
     try:
-        with grpc.insecure_channel("127.0.0.1:50051") as channel:
+        with grpc.insecure_channel(os.getenv("GRPC_TARGET", "127.0.0.1:50051")) as channel:
             stub = similarity_pb2_grpc.SimilarityServiceStub(channel)
             response = stub.FindSimilarPosts(request, timeout=3)
     except grpc.RpcError:

@@ -13,6 +13,7 @@ env/
 # Секреты и конфиги
 .env
 .local/
+/LAB5_CHAT_CONTEXT.md
 *.log
 
 # OS

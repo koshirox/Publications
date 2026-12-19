@@ -1,0 +1,98 @@
+name: publications
+
+x-app: &app
+  image: publications-app:local
+  build: .
+
+x-auth-and-broker: &auth-and-broker
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+  RABBITMQ_URL: amqp://publications:publications@rabbitmq:5672/
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: Publications
+      POSTGRES_USER: publications
+      POSTGRES_PASSWORD: ${COMPOSE_DB_PASSWORD:-publications}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "publications", "-d", "Publications"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4
+    environment:
+      RABBITMQ_DEFAULT_USER: publications
+      RABBITMQ_DEFAULT_PASS: publications
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  similarity:
+    <<: *app
+    command: ["python", "similarity_server.py"]
+    environment:
+      GRPC_BIND_ADDRESS: 0.0.0.0:50051
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 50051), 2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  notifications:
+    <<: *app
+    command: ["uvicorn", "notification_service:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment: *auth-and-broker
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${COMPOSE_WS_PORT:-8001}:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8001), 2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    command: ["sh", "-c", "python init_db.py && exec uvicorn main:app --host 0.0.0.0 --port 8000"]
+    environment:
+      <<: *auth-and-broker
+      DB_HOST: postgres
+      DB_NAME: Publications
+      DB_USER: publications
+      DB_PASSWORD: ${COMPOSE_DB_PASSWORD:-publications}
+      GRPC_TARGET: similarity:50051
+    depends_on:
+      postgres:
+        condition: service_healthy
+      similarity:
+        condition: service_healthy
+      notifications:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/alive', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  nginx:
+    image: nginx:alpine
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${COMPOSE_HTTP_PORT:-8088}:8080"
+    volumes:
+      - ./nginx.compose.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./static/status.txt:/usr/share/nginx/html/status.txt:ro
+
+volumes:
+  postgres-data:
