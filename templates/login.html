@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<h1 class="main__title">Вход</h1>
+<form class="article publication-form" method="post" action="/web/login">
+    {% if error %}<p class="publication-form__error" role="alert">{{ error }}</p>{% endif %}
+    <label class="publication-form__label" for="email">Email</label>
+    <input class="publication-form__field" id="email" name="email" type="email" value="{{ email|default('') }}" autocomplete="username" required>
+    <label class="publication-form__label" for="password">Пароль</label>
+    <input class="publication-form__field" id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="publication-form__button">Войти</button>
+</form>
+{% endblock %}

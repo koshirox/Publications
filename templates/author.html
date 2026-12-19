@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Автор №{{ author.id }}{% endblock %}
+{% block content %}
+<p><a href="/web">← К рекомендациям</a></p>
+<section class="article">
+    <h1>Автор №{{ author.id }}</h1>
+    {% if author.id != user.id %}
+        <form method="post" action="/web/authors/{{ author.id }}/subscription">
+            <button class="publication-form__button" name="subscribed" value="{{ 'false' if subscribed else 'true' }}">{{ "Отписаться" if subscribed else "Подписаться на автора" }}</button>
+        </form>
+    {% endif %}
+    <h2>Публикации</h2>
+    {% if entries %}
+        <ul>
+            {% for post in entries %}
+                <li><a href="/web/posts/{{ post.id }}">{{ post.title }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>У автора пока нет опубликованных статей.</p>
+    {% endif %}
+</section>
+{% endblock %}

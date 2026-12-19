@@ -6,7 +6,7 @@ import jwt
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
-from auth import jwt_secret, user_id_from_token
+from auth import WEB_COOKIE, jwt_secret, user_id_from_token
 from subscription_events import QUEUE, rabbitmq_url
 
 clients: dict[int, set[WebSocket]] = {}
@@ -46,6 +46,22 @@ async def notifications(websocket: WebSocket):
     if scheme.lower() != "bearer" or not token:
         await websocket.close(code=1008)
         return
+    await connect_notifications(websocket, token)
+
+
+@app.websocket("/web/notifications")
+async def web_notifications(websocket: WebSocket):
+    protocol = websocket.headers.get("x-forwarded-proto", "http")
+    host = websocket.headers.get("host")
+    origin = websocket.headers.get("origin")
+    token = websocket.cookies.get(WEB_COOKIE)
+    if origin != f"{protocol}://{host}" or not token:
+        await websocket.close(code=1008)
+        return
+    await connect_notifications(websocket, token)
+
+
+async def connect_notifications(websocket: WebSocket, token: str):
     try:
         user_id = user_id_from_token(token)
     except (jwt.InvalidTokenError, ValueError):

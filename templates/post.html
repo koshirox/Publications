@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ '/web/drafts' if post.status == 'draft' else '/web' }}">← {{ "К черновикам" if post.status == "draft" else "К рекомендациям" }}</a></p>
+<article class="article">
+    <span class="category">{{ category.name }}</span>
+    <h1>{{ post.title }}</h1>
+    <p class="muted"><a href="/web/authors/{{ post.author_id }}">Автор №{{ post.author_id }}</a> · {{ (post.published_at or post.created_at).strftime("%d.%m.%Y") }}
+        {% if post.status == "draft" %} · Черновик{% elif post.status == "hidden" %} · Скрыт{% endif %}
+    </p>
+    <img class="article__image" src="/assets/images/{{ category_images.get(category.name, 'riverside.png') }}" alt="">
+    <p class="post-body">{{ post.body }}</p>
+    {% if post.status == "published" %}
+        <div class="post-actions">
+            <form class="post-actions" method="post" action="/web/posts/{{ post.id }}/like">
+                <button class="publication-form__button" name="liked" value="{{ 'false' if liked else 'true' }}">{{ "Убрать лайк" if liked else "Поставить лайк" }}</button>
+                <span class="muted">Лайков: {{ like_count }}</span>
+            </form>
+            {% if post.author_id != user.id %}
+                <form method="post" action="/web/posts/{{ post.id }}/subscription">
+                    <button class="publication-form__button" name="subscribed" value="{{ 'false' if subscribed else 'true' }}">{{ "Отписаться" if subscribed else "Подписаться на автора" }}</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+    {% if post.author_id == user.id %}
+        <div class="post-actions">
+            <a href="/web/posts/{{ post.id }}/edit">Редактировать</a>
+            {% if post.status == "draft" %}
+                <form method="post" action="/web/posts/{{ post.id }}/publish"><button class="publication-form__button">Опубликовать</button></form>
+                <form method="post" action="/web/posts/{{ post.id }}/delete"><button class="publication-form__button">Удалить черновик</button></form>
+            {% endif %}
+        </div>
+    {% endif %}
+</article>
+{% endblock %}

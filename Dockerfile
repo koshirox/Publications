@@ -7,3 +7,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY *.py ./
 COPY routers/ ./routers/
+COPY templates/ ./templates/
+COPY static/pocherk/ ./static/pocherk/
